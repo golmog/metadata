@@ -21,6 +21,7 @@
 {{ macros.setting_checkbox('ftv_use_trailer', 'TMDB 예고편 수집', value=arg['ftv_use_trailer'], desc=['On : TMDB videos에서 예고편 정보를 수집합니다.', '기본 Off. Plex에서는 사용하지 않습니다.']) }}
 {{ macros.setting_radio_with_value('ftv_translate_option', '번역', [['none', '번역하지 않음'], ['text', '줄거리만'], ['all', '배우 이름,역할 포함 전부']], value=arg['ftv_translate_option'], desc=None) }}
 {{ macros.setting_checkbox('ftv_use_theme', '테마 음악 적용', value=arg['ftv_use_theme'], desc=['On : 테마 음악이 있는 경우 적용. 적용시 메타용량 증가']) }}
+{{ macros.setting_checkbox('ftv_use_watcha_review', '시즌 리뷰에 왓챠 사용', value=arg['ftv_use_watcha_review'], desc=['On : 시즌 정보에 왓챠 리뷰를 추가합니다. 영화와 같은 인기순 코멘트입니다.', '사이트 설정의 왓챠 헤더·프록시를 사용합니다. 기본 Off']) }}
 
 {{ macros.m_hr() }}
 {{ macros.info_text_and_buttons('cache_info', '캐시 정보', [['reset_cache_btn', '캐시 리셋']], value=arg['cache_info'], desc=['너무 많은 요청을 막기 위해 한번 가져온 데이터는 메모리에 저장', 'tmdb 사이트나 메타 서버에 수정한 데이터를 반영하기 위해서는 캐시 리셋 필요']) }}
