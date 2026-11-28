@@ -12,6 +12,7 @@ class ModuleKtv(PluginModuleBase):
         'ktv_use_kakaotv' : 'False',
         'ktv_use_kakaotv_episode' : 'False',
         'ktv_use_theme' : 'True',
+        'ktv_use_watcha_review' : 'False',
         'ktv_change_actor_name_rule' : '',
         # Daum 에피소드 줄거리에서 날짜, 제목 제거.
         'ktv_summary_duplicate_remove' : 'False',
@@ -213,12 +214,25 @@ class ModuleKtv(PluginModuleBase):
                     P.logger.error(f"Exception:{str(e)}")
                     P.logger.error(traceback.format_exc())
         
+                if P.ModelSetting.get_bool('ktv_use_watcha_review'):
+                    self.info_watcha_review(show)
                 return show
 
         except Exception as e:
             P.logger.error(f"Exception:{str(e)}")
             P.logger.error(traceback.format_exc())
             P.logger.error(f"{code=}, {title=}")
+
+
+    # 시즌 리뷰(왓챠). KTV 작품 하나가 한 시즌이다. 실패하면 review 키를 넣지 않는다.
+    def info_watcha_review(self, show):
+        try:
+            reviews = SiteWatchaKTv.info_ktv_review(show)
+            if reviews is not None:
+                show['review'] = reviews
+        except Exception as e:
+            P.logger.error(f"Exception:{str(e)}")
+            P.logger.error(traceback.format_exc())
 
 
     def episode_info(self, code):

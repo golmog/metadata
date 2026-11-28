@@ -19,6 +19,7 @@ class ModuleFtv(PluginModuleBase):
         'ftv_season_order' : 'wavve, tving, daum',
         'ftv_translate_option' : 'text',
         'ftv_use_theme' : 'True',
+        'ftv_use_watcha_review' : 'False',
 
         'ftv_total_test_search' : '',
         'ftv_total_test_info' : '',
@@ -169,6 +170,8 @@ class ModuleFtv(PluginModuleBase):
                     if P.ModelSetting.get_bool('ftv_use_extra_match') and P.ModelSetting.get_bool('ftv_use_extra_season'):
                         self.info_extra_season(data)
                     self.process_trans('season', data)
+                    if P.ModelSetting.get_bool('ftv_use_watcha_review'):
+                        self.info_watcha_season_review(data)
                     return data
         except Exception as e: 
             logger.error(f"Exception:{str(e)}")
@@ -268,6 +271,28 @@ class ModuleFtv(PluginModuleBase):
             logger.error(f"Exception:{str(e)}")
             logger.error(traceback.format_exc())
         return data
+
+
+    # 시즌 리뷰(왓챠). 실패하면 review 키를 넣지 않는다.
+    def info_watcha_season_review(self, data):
+        try:
+            cache_ret = self.get_cache('my', data['parent_code'])
+            if cache_ret[0]:
+                series_info = cache_ret[1]
+                title, original_title, year = series_info['title'], series_info['originaltitle'], series_info['year']
+            else:
+                # 시즌만 따로 갱신하는 경우 시리즈 상세 대신 TMDB 기본 정보만 조회
+                import tmdbsimple
+                series_info = tmdbsimple.TV(data['parent_code'][2:]).info(language='ko')
+                title, original_title = series_info['name'], series_info['original_name']
+                try: year = int(series_info['first_air_date'].split('-')[0])
+                except: year = None
+            reviews = SiteWatchaTv.info_season_review(title, year=year, original_title=original_title, season_no=data['season_no'])
+            if reviews is not None:
+                data['review'] = reviews
+        except Exception as e:
+            logger.error(f"Exception:{str(e)}")
+            logger.error(traceback.format_exc())
 
 
     def apply_season_info(self, tmdb_info, code, site):
