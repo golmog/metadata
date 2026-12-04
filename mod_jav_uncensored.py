@@ -194,21 +194,7 @@ class ModuleJavUncensored(PluginModuleBase):
             return jsonify(False)
 
     def setting_save_after(self, change_list):
-        ins_list = []
-        if any(key.startswith('jav_censored_') for key in change_list):
-            ins_list = [v['instance'] for v in self.site_map.values()]
-        else:
-            for key in change_list:
-                if key.endswith("_test_code"): continue
-                if key.startswith(self.name):
-                    for site, site_info in self.site_map.items():
-                        if site in key:
-                            instance = site_info['instance']
-                            if instance not in ins_list:
-                                ins_list.append(instance)
-
-        if ins_list:
-            self._set_site_setting(ins_list)
+        self._set_site_setting()
 
     def _set_site_setting(self, ins_list=None):
         if ins_list is None:

@@ -65,6 +65,7 @@ class ModuleJavCensored(PluginModuleBase):
             f"{self.name}_use_ollama": "False",
             f"{self.name}_ollama_url": "http://ollama:11434/api/chat",
             f"{self.name}_ollama_model": "gemma4:12b",
+            f"{self.name}_ollama_think": "False",
             f"{self.name}_ollama_temp": "0.2",
             f"{self.name}_ollama_top_p": "0.95",
             f"{self.name}_ollama_top_k": "40",
@@ -305,21 +306,7 @@ class ModuleJavCensored(PluginModuleBase):
         self._set_site_setting()
 
     def setting_save_after(self, change_list):
-        ins_list = []
-        always_all_set = ["jav_censored_use_extras", "jav_censored_art_count"]
-        for tmp in always_all_set:
-            if tmp in change_list:
-                ins_list = list(self.site_map.values())
-                break
-
-        for key in change_list:
-            if key.endswith("_test_code"):
-                continue
-            for site, ins in self.site_map.items():
-                if site in key and ins not in ins_list:
-                    ins_list.append(ins)
-                    break
-        self._set_site_setting(ins_list)
+        self._set_site_setting()
 
     def _set_site_setting(self, ins_list=None):
         if ins_list is None:
