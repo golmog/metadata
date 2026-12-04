@@ -7087,6 +7087,32 @@ class ModuleMetaDb(PluginModuleBase):
         return or_(*text_conditions.values(), actor_condition)
 
     @classmethod
+    def _item_site_condition(cls, search_site, search_status):
+        site = search_site.lower()
+        if not site or site == 'all':
+            return None
+
+        domain = {'fc2com_official': 'fc2.com', 'fc2com_javten': 'javten.com'}.get(site)
+        if domain is None:
+            site_column = func.trim(MetaItem.site) if search_status == 'duplicate_meta' else MetaItem.site
+            return func.lower(site_column) == site
+
+        url = func.lower(MetaItem.extra_info['info_url'].as_string())
+        https = url.like('https://%')
+        # Isolate the authority before applying LIKE so its wildcard cannot span a path.
+        if cls._is_postgres:
+            host = func.split_part(url, '/', 3)
+        else:
+            remainder = func.substr(url, case((https, 9), else_=8))
+            host = func.substr(remainder, 1, func.instr(remainder.concat('/'), '/') - 1)
+        return and_(
+            MetaItem.site == 'fc2com',
+            or_(https, url.like('http://%')),
+            or_(host == domain, host.like('_%.' + domain)),
+            *(~host.contains(char, autoescape=True) for char in ('@', '?', '#', ':', '\\')),
+        )
+
+    @classmethod
     def _duplicate_meta_condition(cls, categories):
         """Cross-site candidates first; resolve only their person IDs across DBs."""
         from sqlalchemy import false
@@ -7216,9 +7242,9 @@ class ModuleMetaDb(PluginModuleBase):
             duplicate_condition = cls._duplicate_meta_condition(av_categories if is_all_category else [std_cat]) if search_status == 'duplicate_meta' else None
             def build_common_filters(cat_condition):
                 conds = [cat_condition]
-                if search_site and search_site.lower() not in ['all', '']:
-                    site_column = func.trim(MetaItem.site) if search_status == 'duplicate_meta' else MetaItem.site
-                    conds.append(func.lower(site_column) == search_site.lower())
+                site_condition = cls._item_site_condition(search_site, search_status)
+                if site_condition is not None:
+                    conds.append(site_condition)
 
                 if search_status == 'duplicate_meta':
                     conds.append(duplicate_condition)
@@ -9094,9 +9120,9 @@ class ModuleMetaDb(PluginModuleBase):
                     duplicate_condition = self._duplicate_meta_condition(categories) if s_status == 'duplicate_meta' else None
                     def build_filter_conditions(cat_condition):
                         cond_list = [cat_condition]
-                        if s_site and s_site.lower() not in ['all', '']:
-                            site_column = func.trim(MetaItem.site) if s_status == 'duplicate_meta' else MetaItem.site
-                            cond_list.append(func.lower(site_column) == s_site.lower())
+                        site_condition = self._item_site_condition(s_site, s_status)
+                        if site_condition is not None:
+                            cond_list.append(site_condition)
 
                         if s_status == 'duplicate_meta':
                             cond_list.append(duplicate_condition)

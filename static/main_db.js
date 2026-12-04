@@ -309,7 +309,8 @@ function updateSiteOptionsByCategory(cat, preserveSiteVal) {
             { val: 'carib', text: 'Caribbean' },
             { val: 'heyzo', text: 'Heyzo' },
             { val: 'paco', text: 'Pacopacomama' },
-            { val: 'fc2com', text: 'FC2' }
+            { val: 'fc2com_official', text: 'FC2 (fc2.com)' },
+            { val: 'fc2com_javten', text: 'FC2 (javten)' }
         ],
         'WESTERN': [
             { val: 'all', text: '전체 사이트' },
@@ -328,7 +329,8 @@ function updateSiteOptionsByCategory(cat, preserveSiteVal) {
             { val: 'carib', text: 'Caribbean' },
             { val: 'heyzo', text: 'Heyzo' },
             { val: 'paco', text: 'Pacopacomama' },
-            { val: 'fc2com', text: 'FC2' },
+            { val: 'fc2com_official', text: 'FC2 (fc2.com)' },
+            { val: 'fc2com_javten', text: 'FC2 (javten)' },
             { val: 'stashdb', text: 'StashDB' },
             { val: 'tpdb', text: 'ThePornDB' }
         ]
@@ -389,7 +391,8 @@ function triggerInitialSearchOnce() {
         if ($('#search_category').length > 0) {
             updateSiteOptionsByCategory($("#search_category").val(), saved_site);
         } else {
-            $("#search_site").val(saved_site);
+            var $siteSelect = $("#search_site").val(saved_site);
+            if (!$siteSelect.val()) $siteSelect.val('all');
         }
     } else {
         var default_dom = 'ALL';
@@ -404,8 +407,11 @@ function triggerInitialSearchOnce() {
 function render_pagination(paging) {
     var p1 = $('#page1');
     var p2 = $('#page2');
+    var totalCount = paging === null ? 0 : paging && paging.total_count;
+    var summary = totalCount == null ? '' :
+        '<div class="small text-muted mb-2">검색 결과: 총 ' + Number(totalCount).toLocaleString('ko-KR') + '건</div>';
     if (!paging || !paging.total_page || paging.total_page <= 1) {
-        p1.html('');
+        p1.html(summary);
         p2.html('');
         return;
     }
@@ -433,7 +439,7 @@ function render_pagination(paging) {
     }
 
     str += '</div></div>';
-    p1.html(str);
+    p1.html(summary + str);
     p2.html(str);
 }
 
@@ -576,9 +582,7 @@ window.globalRequestSearch = function(page, preserveScroll) {
                     return;
                 }
 
-                if (ret.paging) {
-                    render_pagination(ret.paging);
-                }
+                render_pagination(ret.paging);
 
                 if (preserveScroll && savedScrollTop > 0) {
                     setTimeout(function() {
